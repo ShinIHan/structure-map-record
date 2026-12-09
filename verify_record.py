@@ -44,11 +44,12 @@ Record contract (see README.md):
     OpenTimestamps proof (the only files that legitimately change: upgrades). An anchor (a file of exactly that name form) and a sidecar never
     leave the tree once they are in it, and an anchor manifest's bytes never change (a wrong file mode is a stray entry and can be repaired).
   * Nothing else lives under data/forward at the tip: every direct child is a record file or anchors/, every entry is a regular file (mode 100644).
-    One new commit repairs it: remove a file that is not part of the record; an entry that is part of it (a record file the manifest lists, an
-    anchor) is never removed but restored as a regular file with the same bytes (mode 100644), and a link or gitlink at an anchor .ots gets a
-    regular file back. A gitlink at a record file, or an anchor manifest whose bytes changed (a gitlink there with other bytes included), is a
-    failure no commit repairs. In the middle of the history it changed no row and is reported as a warning. In a working tree, files your own system writes
-    there (.DS_Store, desktop.ini) are only reported. An anchor-named .ots without its manifest is legal and, like every anchor, permanent.
+    One new commit repairs a stray entry: remove a file that is not part of the record; an entry that is part of it (a record file the manifest
+    lists, an anchor) is never removed but restored as a regular file with the same bytes (mode 100644), and a link or gitlink at an anchor .ots
+    gets a regular file back. In the middle of the history a stray entry changed no row and is reported as a warning. A gitlink at a record file,
+    or an anchor manifest whose bytes changed (a gitlink there with other bytes included), is a failure no commit repairs. In a working tree,
+    files your own system writes there (.DS_Store, desktop.ini) are only reported. An anchor-named .ots without its manifest is legal and, like
+    every anchor, permanent.
 """
 from __future__ import annotations
 
@@ -85,9 +86,9 @@ class RecordError(Exception):
 class StrayAtTip(RecordError):
     """A file that is not part of the record, or a non-regular entry, under data/forward at the tip. Unlike every other failure one new commit
     repairs it: removing a file that is not part of the record, or restoring as a regular file an entry that is - an anchor or a record file
-    the manifest lists - which must never be removed (R11-REC-01, R12-REC-01: removing it breaks the history for good). The same bytes are kept
+    the manifest lists - which must never be removed (removing it breaks the history for good). The same bytes are kept
     (update-index --cacheinfo 100644,<blob>,<path>), except for a link or gitlink at an anchor .ots, which holds no proof: the real file goes
-    back there (R12-REC-02). In the middle of the history it is only a warning."""
+    back there. In the middle of the history it is only a warning."""
 
     def __init__(self, path: str, anchor: bool, permanent: bool = None, mode: str = "", oid: str = ""):
         self.path, self.anchor, self.mode, self.oid = path, anchor, mode, oid
@@ -288,7 +289,7 @@ def load_snapshot(files: dict, cache: dict = None, digests: dict = None) -> dict
             raise RecordError(f"{table}: max {key} {want_max} != manifest.max_id {m['max_id'].get(table)}")
     if meta is None:
         raise RecordError("meta.json missing")
-    # R9-REC-01: one byte form for meta.json and manifest.json, checked last so every check above keeps its sharper message. A duplicated key
+    # One byte form for meta.json and manifest.json, checked last so every check above keeps its sharper message. A duplicated key
     # ('"wave_T0": "1", "wave_T0": "2"') is read one way by a first-wins reader (SQLite json_extract) and another way by a last-wins one (Python)
     for name, data, obj, indent in (("meta.json", meta_bytes, meta, 1), (MANIFEST, mb, m, 2)):
         try:
@@ -366,7 +367,7 @@ def check_pair(prev: dict, cur: dict) -> dict:
 def sidecar_doc(sc: str, data: bytes) -> tuple:
     """(sha256, path) of the document a sidecar freezes. The first line reads exactly '<64 lowercase hex digits>  docs/<same name>.md': the path
     is pinned to the sidecar's own name, so a look-alike name (one Cyrillic letter) planted in the first publication cannot stand in for the
-    frozen document while the real one is rewritten later (R9-REC-05)."""
+    frozen document while the real one is rewritten later."""
     want = sc[:-len(".sha256")] + ".md" if sc.endswith(".sha256") else None
     m = SIDECAR_LINE_RE.fullmatch(data.split(b"\n", 1)[0])
     if want is None or m is None or m.group(2) != want.encode("utf-8"):
@@ -391,7 +392,7 @@ def check_frozen_docs(get_bytes, sidecar_paths) -> list:
     return out
 
 
-# ----------------------------------------------------------------------------------------------------- git helpers
+# git helpers
 def _git(repo: str, *args, binary: bool = False):
     env = dict(os.environ, GIT_TERMINAL_PROMPT="0", GIT_PAGER="cat", GIT_NO_REPLACE_OBJECTS="1")   # the objects themselves, never a replace ref
     r = subprocess.run(["git", "--no-pager", *args], cwd=repo, capture_output=True, env=env, timeout=600)
@@ -463,12 +464,12 @@ class RecordReader:
             name = path[len(self.prefix):] if path.startswith(self.prefix) else ""
             if "/" in name or not is_record_file(name):
                 continue
-            if mode == "160000":                                               # R10-REC-02: a gitlink has no blob to read: damaged, not git trouble
+            if mode == "160000":                                               # a gitlink has no blob to read: damaged, not git trouble
                 raise RecordError(f"{path}: not a regular file (a gitlink)")
             hit = self.last.get(name)
             if hit is None or hit[0] != oid:
                 data = _git(self.repo, "cat-file", "blob", oid, binary=True)
-                if data is None:                                               # R9-REC-07: git trouble, not a broken record
+                if data is None:                                               # git trouble, not a broken record
                     raise OSError(f"{path}: git cat-file failed for blob {oid[:12]} listed by the tree (run it again)")
                 hit = (oid, data, sha256(data))
             cur[name] = hit
@@ -487,7 +488,7 @@ def verify_working_tree(repo: str, data_dir: str = DATA_DIR) -> int:
             with open(p, "rb") as f:
                 files[name] = f.read()
         elif name != "anchors" or not os.path.isdir(p):
-            # R9-REC-06: a working tree also holds what the reader's own system writes (.DS_Store, desktop.ini, an editor's swap file). What was
+            # A working tree also holds what the reader's own system writes (.DS_Store, desktop.ini, an editor's swap file). What was
             # PUBLISHED under data/forward is held to the rule by --history, so here it is reported, not failed
             ignored.append(name)
     snap = load_snapshot(files)
@@ -545,23 +546,23 @@ class HistoryWalk:
         return snap
 
     def _is_anchor(self, path: str) -> bool:
-        """R10-REC-01: only a file of the anchor name form directly under anchors/ is an anchor that may never leave; anything else there is a stray
+        """Only a file of the anchor name form directly under anchors/ is an anchor that may never leave; anything else there is a stray
         (a warning in the middle of the history, a failure at the tip) and one removal commit repairs it."""
         return path.startswith(self.anchor_prefix) and ANCHOR_RE.fullmatch(path[len(self.anchor_prefix):]) is not None
 
     def _is_permanent(self, path: str) -> bool:
-        """R12-REC-01: an entry the walk never lets leave: an anchor, or a record file directly under data/forward (at a consistent tip the
+        """An entry the walk never lets leave: an anchor, or a record file directly under data/forward (at a consistent tip the
         manifest lists every such file, so removing one fails as 'listed in manifest but missing' or 'record deleted')."""
         rest = path[len(self.record_prefix):] if path.startswith(self.record_prefix) else None
         return self._is_anchor(path) or (rest is not None and "/" not in rest and is_record_file(rest))
 
     def _blob(self, tree: dict, path: str):
         """Bytes of a path in this commit's tree, None when the tree has no such path. A listed blob that cannot be read is OSError (git trouble,
-        run it again), never 'missing' (R9-REC-07)."""
+        run it again), never 'missing'."""
         entry = tree.get(path)
         if entry is None:
             return None
-        if entry[0] == "160000":                                               # R10-REC-02
+        if entry[0] == "160000":
             raise RecordError(f"{path}: not a regular file (a gitlink)")
         data = _git(self.repo, "cat-file", "blob", entry[1], binary=True)
         if data is None:
@@ -590,7 +591,7 @@ class HistoryWalk:
 
     def _published_before(self, sha: str) -> bool:
         """A resumed walk starts with one manifest; an anchor of an older one is looked up in the history before the starting point, once, in one
-        batch, and not at all when the walk has seen that manifest already (R9-REC-08)."""
+        batch, and not at all when the walk has seen that manifest already."""
         if sha not in self.seen_manifest_sha and self.base is not None:
             commits = git_commits(self.repo, self.base, self.manifest_path)
             for data in git_batch(self.repo, [f"{c}:{self.manifest_path}" for c in commits]):
@@ -606,7 +607,7 @@ class HistoryWalk:
         self.record_view, self.docs_view = self._views(tree)
         if self.manifest_path in tree:
             self._keep(self._snapshot(tree))
-            self._check_paths(tree, commit)                                    # R9-OPS-01: the starting commit meets the tip rule too (finish)
+            self._check_paths(tree, commit)                                    # the starting commit meets the tip rule too (finish)
         self.anchors_seen = {p: e for p, e in tree.items() if self._is_anchor(p)}
         self.last_sidecar = {p: self._blob(tree, p) for p in self.docs_view if p.endswith(".sha256")}
 
@@ -654,7 +655,7 @@ class HistoryWalk:
         for p, entry in self.anchors_seen.items():
             if p not in tree:
                 raise RecordError(f"commit {c[:12]}: anchor {p} removed")
-            if p.endswith(".manifest.json") and tree[p][1] != entry[1]:       # the bytes; a mode repair is not a rewrite (R10-REC-01)
+            if p.endswith(".manifest.json") and tree[p][1] != entry[1]:       # the bytes; a mode repair is not a rewrite
                 raise RecordError(f"commit {c[:12]}: anchor {p} rewritten")
         for p, entry in tree.items():
             if self._is_anchor(p) and p not in self.anchors_seen:
@@ -734,7 +735,7 @@ def main(argv=None) -> int:
     ap.add_argument("--history", action="store_true", help="verify every commit pair of the branch")
     ap.add_argument("--find-row", nargs=2, metavar=("TABLE", "KEY"), help="first commit/anchor containing a row")
     args = ap.parse_args(argv)
-    for stream in (sys.stdout, sys.stderr):                   # R11-REC-03: an odd file name on a cp949 console is never a traceback
+    for stream in (sys.stdout, sys.stderr):                   # an odd file name on a cp949 console is never a traceback
         try:
             stream.reconfigure(errors="backslashreplace")
         except (AttributeError, ValueError, OSError):
