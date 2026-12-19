@@ -65,7 +65,7 @@
       "quarantined_at"
     ]
   },
-  "date_utc": "2026-12-18",
+  "date_utc": "2026-12-19",
   "files": {
     "chart_log_2026-10.jsonl": {
       "bytes": 1669116,
@@ -78,9 +78,9 @@
       "sha256": "819d7c9c92702cf1f6d210f35cbc724caba998d1c0a7e8b1272354f47190c211"
     },
     "chart_log_2026-12.jsonl": {
-      "bytes": 1602079,
-      "rows": 982,
-      "sha256": "220ed136cc7367bfe351d8c626a305a71f246b66ed738aca298b32e24150512c"
+      "bytes": 1725019,
+      "rows": 1062,
+      "sha256": "bfc020c89c2a1f722ebad305476bdf81d8addfb0b1f83e3496a733663e250b7a"
     },
     "meta.json": {
       "bytes": 2222,
@@ -103,9 +103,9 @@
       "sha256": "1e53f0303bcc37933e2fa7e092791e7fec3cc224575b46d41f61afd17d85e42c"
     },
     "wave_log_2026-12.jsonl": {
-      "bytes": 6521066,
-      "rows": 1641,
-      "sha256": "4a086512893461c122e715a59bb13b388590d80d940f37fc0d44bb7d82f3028f"
+      "bytes": 6899737,
+      "rows": 1734,
+      "sha256": "d9fc645f85088062f4b2d9c098f8ca16a7d2f65a41d24bebc6ccf723ea7af741"
     },
     "wave_log_quarantine.jsonl": {
       "bytes": 8560,
@@ -117,28 +117,28 @@
     "chart_log": 0,
     "wave_log": 0
   },
-  "generated_at_utc": "2026-12-18T14:50:01Z",
+  "generated_at_utc": "2026-12-19T14:50:01Z",
   "late_rows": {
     "chart_log": 0,
     "wave_log": 0
   },
   "late_threshold_s": 300,
   "max_id": {
-    "chart_log": 210562,
-    "wave_log": 5284,
+    "chart_log": 214940,
+    "wave_log": 5377,
     "wave_log_quarantine": 11
   },
   "new_rows": {
-    "chart_log": 85,
+    "chart_log": 80,
     "wave_log": 93,
     "wave_log_quarantine": 0
   },
-  "prev_generated_at_utc": "2026-12-17T14:50:01Z",
-  "prev_manifest_sha256": "06845c661724c8f8ea931f0687163b33a5e608fae6dadb65a5b01a45f70cde8d",
+  "prev_generated_at_utc": "2026-12-18T14:50:01Z",
+  "prev_manifest_sha256": "d354f3c580f2df004612549e6d4345b22ac4d9461ed8ab422d7929f277be75e9",
   "row_counts": {
-    "chart_log": 5554,
+    "chart_log": 5634,
     "meta": 26,
-    "wave_log": 5141,
+    "wave_log": 5234,
     "wave_log_quarantine": 11
   },
   "schema": 1,
