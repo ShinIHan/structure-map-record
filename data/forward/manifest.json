@@ -65,7 +65,7 @@
       "quarantined_at"
     ]
   },
-  "date_utc": "2026-12-31",
+  "date_utc": "2027-01-01",
   "files": {
     "chart_log_2026-10.jsonl": {
       "bytes": 1669116,
@@ -78,9 +78,14 @@
       "sha256": "819d7c9c92702cf1f6d210f35cbc724caba998d1c0a7e8b1272354f47190c211"
     },
     "chart_log_2026-12.jsonl": {
-      "bytes": 3001174,
-      "rows": 1833,
-      "sha256": "af3a15d7f41af2f223901e44357abb588dd02269e29d8eca8c0c20acc7b27171"
+      "bytes": 3106861,
+      "rows": 1897,
+      "sha256": "ea8cd4872f32a3e35afdc638fdf5e1475d1dace2450a5eb1722a9269c720df95"
+    },
+    "chart_log_2027-01.jsonl": {
+      "bytes": 110960,
+      "rows": 62,
+      "sha256": "631a7a5e2e1a6473f51056ac6bc33c34a45fe9507e07cfff2499b29227485de7"
     },
     "meta.json": {
       "bytes": 2222,
@@ -103,9 +108,14 @@
       "sha256": "1e53f0303bcc37933e2fa7e092791e7fec3cc224575b46d41f61afd17d85e42c"
     },
     "wave_log_2026-12.jsonl": {
-      "bytes": 11369856,
-      "rows": 2850,
-      "sha256": "bf8e4d1ba32c5b692bd74aaa4f68b40243c499739a63967c120b29730e82479c"
+      "bytes": 11499426,
+      "rows": 2883,
+      "sha256": "e5726d483359c51bd9538e941a87bb40fbaccd7484e64c163e541f151bb9c407"
+    },
+    "wave_log_2027-01.jsonl": {
+      "bytes": 233810,
+      "rows": 60,
+      "sha256": "a8400362d1a7893d27b3d0f0209bde461a5830a0937d89b63bb3aa84a5d38000"
     },
     "wave_log_quarantine.jsonl": {
       "bytes": 8560,
@@ -117,28 +127,28 @@
     "chart_log": 0,
     "wave_log": 0
   },
-  "generated_at_utc": "2026-12-31T14:50:01Z",
+  "generated_at_utc": "2027-01-01T14:50:01Z",
   "late_rows": {
     "chart_log": 0,
     "wave_log": 0
   },
   "late_threshold_s": 300,
   "max_id": {
-    "chart_log": 266982,
-    "wave_log": 6506,
+    "chart_log": 271603,
+    "wave_log": 6599,
     "wave_log_quarantine": 11
   },
   "new_rows": {
-    "chart_log": 118,
+    "chart_log": 126,
     "wave_log": 93,
     "wave_log_quarantine": 0
   },
-  "prev_generated_at_utc": "2026-12-30T14:50:02Z",
-  "prev_manifest_sha256": "d43bbf874acfaf70638a140dd831b2de35afd77215d905fbc2999098c9a32f84",
+  "prev_generated_at_utc": "2026-12-31T14:50:01Z",
+  "prev_manifest_sha256": "29e36c69ccceea6f421bebbddbcb4d6b7a1a7a3d07f6609b8e21497cdc3a8cc5",
   "row_counts": {
-    "chart_log": 6405,
+    "chart_log": 6531,
     "meta": 26,
-    "wave_log": 6350,
+    "wave_log": 6443,
     "wave_log_quarantine": 11
   },
   "schema": 1,
